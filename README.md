@@ -1,47 +1,45 @@
-# Connecting CC1101 to CYD (Bruce Firmware)
+# Connecting CC1101 to CYD with Bruce Firmware
 
-This guide explains how to wire the **CC1101** radio module to the **ESP32-2432S028R (CYD)** specifically for use with the **Bruce** firmware.
+## 1. Hardware Connection
 
-## Wiring Map (Optimized for Bruce)
+Use the following pins exactly as shown:
 
-The Bruce firmware expects the CC1101 on the standard SPI bus. Use the **CN1** or **P3** expansion ports on the back of your CYD.
+| CC1101 Pin | GPIO ESP32 | CYD Label | CYD Connector |
+|------------|------------|-----------|---------------|
+| SCK        | GPIO 18    | CLK       | P4            |
+| MOSI       | GPIO 23    | CMD       | P4            |
+| MISO       | GPIO 19    | DAT0      | P4            |
+| CSN (CS)   | GPIO 27    | IO27      | CN1           |
+| GDO0       | GPIO 22    | IO22      | CN1           |
+| VCC        | 3.3V       | 3.3V      | Power rail    |
+| GND        | GND        | GND       | Power rail    |
 
+**⚠️ Important:** CC1101 runs on **3.3V only**. Connecting to 5V will destroy the module.
 
-| CC1101 Pin | CYD GPIO | Connector | Notes |
-|:---:|:---:|:---:|:---|
-| **VCC** | **3V3** | P3 / CN1 | |
-| **GND** | **GND** | P3 / CN1 | |
-| **SCK** | **GPIO 18** | P3 / CN1 | Shared SPI Clock |
-| **MISO** | **GPIO 19** | P3 / CN1 | Shared SPI MISO |
-| **MOSI** | **GPIO 23** | P3 / CN1 | Shared SPI MOSI |
-| **CSN** | **GPIO 5** | P3 / CN1 | **Chip Select** |
-| **GDO0** | **GPIO 2** | CN1 | **Data Pin** (Required for Sub-GHz) |
-| **GDO2** | **GPIO 27** | CN1 | Optional |
+## 2. Bruce Firmware Configuration
 
----
+1. **Flash the firmware** (if not already done):
+   [bruce.computer/flasher](https://bruce.computer/flasher) – select your CYD model.
 
-## Bruce Firmware Configuration
+2. **Connect to Bruce's AP**
+   After boot, ESP32 creates a WiFi network named "Bruce-AP". Connect to it.
 
-Once wired, you must enable the module in the software:
+3. **Open web interface**
+   In a browser, go to `192.168.4.1`.
 
-1. Power on your CYD and boot into **Bruce**.
-2. Go to **RF** -> **Settings**.
-3. Select **Radio Config**.
-4. Set **Module Type** to `CC1101`.
-5. Ensure the pins match:
-   - **CS:** 5
-   - **GDO0:** 2
-6. **Save and Reboot.**
+4. **Set up radio pins**
+   Navigate to **RF** → **Settings** → **Radio Config** and set:
+   - **Module Type:** CC1101
+   - **CS pin:** 27
+   - **GDO0 pin:** 22
+   - SPI pins are fixed (SCK=18, MOSI=23, MISO=19) – no changes needed
 
-If successfully connected, the "No CC1101 found" error will disappear, and you can start scanning/sending frequencies.
+5. **Save and Reboot**
 
----
+If successfully connected, the "No CC1101 found" error will disappear.
 
-## Pro-Tips for Bruce Users
+## 3. Troubleshooting
 
-*   **JST Connectors:** Most CYD boards use **JST 1.25mm** connectors for CN1. It is easier to buy pre-crimped JST cables than to solder directly to the tiny pads.
-*   **Voltage Drops:** If Bruce crashes or the CC1101 fails to init during "Transmit", add a **10uF capacitor** between VCC and GND of the CC1101.
-*   **Case Mod:** If you are 3D printing a case, the CC1101 usually fits behind the screen if you use the small "green" version of the module.
-
----
-*Verified for Bruce Firmware on ESP32-2432S028R.*
+### Module not detected
+- **Power:** Verify 3.3V at module VCC and GND
+- **Check connections:** Verify all wires match the pin table
